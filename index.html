@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wordbanzo</title>
+
+<style>
+    body {
+        margin: 0;
+        background: #050810;
+        font-family: 'Poppins', sans-serif;
+        color: white;
+        display: flex;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .container {
+        width: 400px;
+        background: rgba(0, 10, 25, 0.45);
+        border: 2px solid #00eaff;
+        border-radius: 18px;
+        padding: 25px;
+        box-shadow: 0 0 25px #00eaff, inset 0 0 15px #006c85;
+        backdrop-filter: blur(12px);
+    }
+
+    h2 {
+        text-align: center;
+        font-size: 28px;
+        color: #0ff;
+        margin-bottom: 10px;
+        text-shadow: 0 0 12px #00eaff;
+    }
+
+    h3 {
+        text-align: center;
+        font-size: 20px;
+        color: rgb(0, 230, 230);
+        margin-bottom: 10px;
+        text-shadow: 0 0 12px #00eaff;
+    }
+
+    select, input {
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0;
+        border-radius: 10px;
+        background: #031623;
+        color: #00eaff;
+        border: none;
+        box-shadow: 0 0 10px #00eaff inset;
+        outline: none;
+        font-size: 16px;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        border: none;
+        background: #00eaff;
+        color: #000;
+        font-size: 18px;
+        border-radius: 10px;
+        font-weight: bold;
+        box-shadow: 0 0 10px #00eaff;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #0ff;
+    }
+
+    .scramble-word {
+        margin: 15px 0;
+        text-align: center;
+        font-size: 32px;
+        letter-spacing: 4px;
+        font-weight: bold;
+        color: #0ff;
+        text-shadow: 0 0 12px #00eaff;
+    }
+
+    .stats {
+        text-align: center;
+        margin-top: 10px;
+        font-size: 18px;
+        color: #0ff;
+        text-shadow: 0 0 10px #00eaff;
+    }
+
+    footer {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 14px;
+        opacity: 0.8;
+        color: #00eaff;
+    }
+</style>
+
+</head>
+<body>
+
+<div class="container">
+    <h2>WORDBANZO</h2>
+    <h3>Unscramble the chaos!</h3>
+
+    <label>Category</label>
+    <select id="category">
+        <option value="General">General</option>
+        <option value="Animals">Animals</option>
+        <option value="Food">Food</option>
+        <option value="Vehicle">Vehicle</option>
+    </select>
+
+    <label>Difficulty</label>
+    <select id="difficulty">
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+    </select>
+
+    <div class="scramble-word" id="scrambleWord">------</div>
+
+    <input type="text" id="answerInput" placeholder="Enter answer...">
+
+    <button onclick="checkAnswer()">Submit</button>
+    <button onclick="giveHint()">Hint (-3)</button>
+    <button onclick="skipWord()">Skip (-2)</button>
+    <button onclick="revealWord()">Reveal (-5)</button>
+
+    <div class="stats">
+        Score: <span id="score">0</span> |
+        Time: <span id="timer">20</span>s
+    </div>
+
+    <footer>Made with ❤️ by T I A C</footer>
+</div>
+
+<script>
+/* ===========================
+   SMALL BUILT-IN WORD LIST
+   Easy to edit later
+   =========================== */
+
+const WORDS = {
+    General: {
+        easy: ["APPLE", "BOOK", "WATER", "HOME"],
+        medium: ["GARDEN", "BRIDGE", "CAMERA"],
+        hard: ["HOSPITAL", "BATTERY", "TELEPHONE"]
+    },
+
+    Animals: {
+        easy: ["CAT", "DOG", "COW"],
+        medium: ["TIGER", "MONKEY", "HORSE"],
+        hard: ["CROCODILE", "CHAMELEON", "PORCUPINE"]
+    },
+
+    Food: {
+        easy: ["RICE", "MILK", "BREAD"],
+        medium: ["PIZZA", "BURGER", "NOODLES"],
+        hard: ["BIRYANI", "CHOCOLATE", "STRAWBERRY"]
+    },
+
+    Vehicle: {
+        easy: ["CAR", "BUS", "TRAIN"],
+        medium: ["SCOOTER", "BICYCLE", "HELICOPTER"],
+        hard: ["HOVERCRAFT", "SEAPLANE", "SPACECRAFT", "GLIDERS"]
+    }
+};
+
+/* ===========================
+   GAME LOGIC
+   =========================== */
+
+let originalWord = "";
+let score = 0;
+let timer = 20;
+let countdown;
+
+function startGame() {
+    const cat = document.getElementById("category").value;
+    const diff = document.getElementById("difficulty").value;
+
+    let wordList = WORDS[cat][diff];
+    originalWord = wordList[Math.floor(Math.random() * wordList.length)];
+
+    const scrambled = originalWord.split("").sort(() => Math.random() - 0.5).join("");
+
+    document.getElementById("scrambleWord").innerText = scrambled;
+    document.getElementById("answerInput").value = "";
+
+    resetTimer();
+}
+
+function resetTimer() {
+    clearInterval(countdown);
+    timer = 20;
+    document.getElementById("timer").innerText = timer;
+
+    countdown = setInterval(() => {
+        timer--;
+        document.getElementById("timer").innerText = timer;
+        if (timer <= 0) {
+            clearInterval(countdown);
+            alert("Time's up! The word was " + originalWord);
+            startGame();
+        }
+    }, 1000);
+}
+
+function checkAnswer() {
+    const userAns = document.getElementById("answerInput").value.toUpperCase();
+
+    if (userAns === originalWord) {
+        score += 5;
+        document.getElementById("score").innerText = score;
+        startGame();
+    } else {
+        alert("Incorrect! Try again.");
+    }
+}
+
+function giveHint() {
+    score -= 3;
+    document.getElementById("score").innerText = score;
+
+    alert("Hint: Word starts with " + originalWord[0]);
+}
+
+function skipWord() {
+    score -= 2;
+    document.getElementById("score").innerText = score;
+    startGame();
+}
+
+function revealWord() {
+    score -= 5;
+    document.getElementById("score").innerText = score;
+    alert("Word: " + originalWord);
+    startGame();
+}
+
+startGame();
+</script>
+
+</body>
+</html>
